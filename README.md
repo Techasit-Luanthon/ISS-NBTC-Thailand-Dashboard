@@ -2,16 +2,16 @@
 
 A Python + Streamlit educational dashboard that:
 - Displays the publicly available ISS latitude, longitude, altitude, and orbital speed.
-- Shows a sample NBTC dataset from CSV.
+- Displays quarterly fixed-broadband penetration per household from the official NBTC public data API.
 - Accepts and validates a CSV dataset intended for public use.
 
-**Important:** This is not an official NASA or NBTC application. The included NBTC CSV contains illustrative sample data, not official statistics. It does not connect to NBTC internal systems.
+**Important:** This is not an official NASA or NBTC application. The NBTC panel uses public quarterly data, not a real-time feed, and does not connect to NBTC internal systems. The included `data/nbtc_sample.csv` is illustrative only and is not shown as official statistics.
 
 ## Requirements
 - Windows 10/11 (64-bit recommended)
 - Python 3.10 or newer
 - Visual Studio Community 2026 with the Python development workload
-- Internet access for the ISS API
+- Internet access for the ISS and NBTC public APIs
 
 ## Open in Visual Studio Community 2026
 1. Extract the ZIP file.
@@ -63,11 +63,15 @@ ISS-NBTC-Dashboard/
 ```
 
 ## Use an NBTC public dataset
-Replace `data/nbtc_sample.csv` with a dataset from an official public NBTC publication. Keep these columns:
+The NBTC panel retrieves the fixed-broadband penetration per household series directly from the NBTC CKAN datastore API. The dataset reports quarterly `YEAR`, `QUARTER`, and `VALUE` records; the dashboard displays the latest available quarter and the retrieval time. Data is cached for up to one hour, so it is not real-time.
+
+Source resource: [NBTC fixed-broadband dataset API](https://datacatalog.nbtc.go.th/api/3/action/datastore_search?resource_id=8b5a1cad-acb1-41d7-b440-197baa7fc8ad&limit=1000).
+
+The CSV upload remains a separate validation and download workflow. It requires these columns:
 
 `date,topic,value,unit,source_url`
 
-Check the dataset's publication date, licence, definitions, and methodology. Do not describe sample, estimated, or unverified data as official.
+Check the dataset's publication date, licence, definitions, and methodology before reusing data. Do not describe sample, estimated, or unverified data as official.
 
 ## Upload to GitHub
 
@@ -86,4 +90,6 @@ Replace the remote URL with your own repository URL.
 
 ## Data sources
 - ISS position API: https://api.wheretheiss.at/v1/satellites/25544
+- NBTC fixed-broadband penetration per household dataset: https://datacatalog.nbtc.go.th/api/3/action/datastore_search?resource_id=8b5a1cad-acb1-41d7-b440-197baa7fc8ad&limit=1000
+- NBTC public data catalog: https://datacatalog.nbtc.go.th/
 - NBTC official website: https://www.nbtc.go.th/
