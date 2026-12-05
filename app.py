@@ -2,7 +2,11 @@ import streamlit as st
 import pandas as pd
 
 from modules.iss_monitor import get_iss_position
-from modules.nbtc_data import load_nbtc_data, validate_nbtc_csv
+from modules.nbtc_data import (
+    NBTC_DATASET_API_URL,
+    load_nbtc_api_data,
+    validate_nbtc_csv,
+)
 
 st.set_page_config(page_title="ISS + NBTC Dashboard", page_icon="🛰️", layout="wide")
 st.title("🛰️ ISS + NBTC Public Information Dashboard")
@@ -31,17 +35,26 @@ with left:
 with right:
     st.subheader("NBTC public information")
     st.write(
-        "Load a dataset published for public use by NBTC. The included CSV contains "
-        "illustrative sample rows only; it is not official NBTC statistics."
+        "Official NBTC quarterly fixed-broadband penetration per household. "
+        "This is the latest published quarterly data available, not a real-time feed."
     )
-    nbtc = load_nbtc_data()
-    if nbtc.empty:
-        st.info("No NBTC dataset is available yet.")
-    else:
+    try:
+        nbtc, retrieved_at = load_nbtc_api_data()
+        latest = nbtc.iloc[-1]
+        st.caption(
+            f"Latest available quarter: {latest['Period']} "
+            f"({latest['Penetration (%)']:.2f}%). "
+            f"Retrieved {retrieved_at:%Y-%m-%d %H:%M UTC}."
+        )
+        st.line_chart(nbtc.set_index("Period")["Penetration (%)"])
         st.dataframe(nbtc, use_container_width=True, hide_index=True)
-        if "topic" in nbtc.columns and "value" in nbtc.columns:
-            st.bar_chart(nbtc.set_index("topic")["value"])
-    st.markdown("[NBTC official website](https://www.nbtc.go.th/)")
+    except Exception as exc:
+        st.error(f"Could not load official NBTC dataset: {exc}")
+        st.caption("Check the source link and try again later; no sample data is shown.")
+    st.markdown(
+        f"[NBTC dataset and API source]({NBTC_DATASET_API_URL}) · "
+        "[NBTC official data catalog](https://datacatalog.nbtc.go.th/)"
+    )
 
 st.divider()
 st.subheader("Import a public NBTC CSV dataset")
