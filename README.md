@@ -3,6 +3,8 @@
 A Python + Streamlit educational dashboard that:
 - Displays the publicly available ISS latitude, longitude, altitude, and orbital speed.
 - Displays quarterly fixed-broadband penetration per household from the official NBTC public data API.
+- Includes an educational Thailand 7G readiness concept with a downloadable brief for further NBTC review.
+- Can connect to the [7G_sim](https://github.com/Techasit232000/7G_sim) REST simulator through `SEVEN_G_SIM_URL`.
 - Accepts and validates a CSV dataset intended for public use.
 
 **Important:** This is not an official NASA or NBTC application. The NBTC panel uses public quarterly data, not a real-time feed, and does not connect to NBTC internal systems. The included `data/nbtc_sample.csv` is illustrative only and is not shown as official statistics.
