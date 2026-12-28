@@ -4,8 +4,11 @@ A Python + Streamlit educational dashboard that:
 - Displays the publicly available ISS latitude, longitude, altitude, and orbital speed.
 - Displays quarterly fixed-broadband penetration per household from the official NBTC public data API.
 - Accepts and validates a CSV dataset intended for public use.
+- Locally displays open GitHub Advanced Security findings for this repository when a GitHub token is configured.
 
 **Important:** This is not an official NASA or NBTC application. The NBTC panel uses public quarterly data, not a real-time feed, and does not connect to NBTC internal systems. The included `data/nbtc_sample.csv` is illustrative only and is not shown as official statistics.
+
+The GitHub security panel is not affiliated with Maybank and does not monitor Maybank systems. GitHub Advanced Security findings are not proof of an active cyberattack. The panel checks the current repository while the local dashboard is open; it does not deploy to a hosted service.
 
 ## Requirements
 - Windows 10/11 (64-bit recommended)
@@ -44,6 +47,12 @@ streamlit run app.py
 ```
 
 Open the local address shown in the terminal, usually `http://localhost:8501`.
+
+## View GitHub Advanced Security findings locally
+
+Set `GITHUB_TOKEN` in the local process environment before starting Streamlit. The token needs read access to code scanning alerts, secret scanning alerts, and Dependabot alerts for `Techasit-Luanthon/ISS-NBTC-Thailand-Dashboard`. Do not commit the token or put it in browser-side code. The panel checks every 60 seconds while the page is open and shows any unavailable alert categories explicitly; a missing category may mean that the feature is not enabled or the token lacks permission.
+
+For example, configure the environment variable using your local secret-management method, then run `streamlit run app.py`. Without a token, the rest of the dashboard remains available and the security panel explains how to enable it.
 
 ## Project structure
 
