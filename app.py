@@ -7,6 +7,11 @@ from modules.nbtc_data import (
     load_nbtc_api_data,
     validate_nbtc_csv,
 )
+from modules.github_security import (
+    GITHUB_REPOSITORY,
+    get_github_token,
+    load_open_security_alerts,
+)
 
 st.set_page_config(page_title="ISS + NBTC Dashboard", page_icon="🛰️", layout="wide")
 st.title("🛰️ ISS + NBTC Public Information Dashboard")
@@ -79,3 +84,72 @@ if uploaded:
         st.error(f"Could not read CSV: {exc}")
 
 st.caption("Always verify publication date, licence, definitions, and methodology of external datasets.")
+
+st.divider()
+
+
+@st.fragment(run_every=60)
+def github_security_panel():
+    st.subheader(f"GitHub Advanced Security findings — {GITHUB_REPOSITORY}")
+    st.caption(
+        "Local monitoring of open repository findings. These findings do not confirm "
+        "an active attack. This is not a Maybank service and does not monitor Maybank systems."
+    )
+
+    token = get_github_token()
+    if not token:
+        st.info(
+            "Set the GITHUB_TOKEN environment variable to view this repository's "
+            "security findings. The token is read locally and is not displayed."
+        )
+        return
+
+    st.caption("Refreshes every 60 seconds while this page is open.")
+    st.button("Check findings now", key="refresh_github_security")
+
+    findings, errors = load_open_security_alerts(token)
+
+    if errors:
+        for source, error in errors.items():
+            st.warning(f"{source} findings unavailable: {error}")
+
+    if findings:
+        urgent = [
+            finding
+            for finding in findings
+            if finding["Severity"] in {"critical", "high"}
+        ]
+        if urgent:
+            st.error(
+                f"{len(urgent)} high/critical security finding(s) need review in GitHub. "
+                "This is not confirmation of an attack."
+            )
+        else:
+            st.warning(
+                f"{len(findings)} open security finding(s) need review in GitHub. "
+                "A finding is not confirmation of an attack."
+            )
+
+        current_ids = {finding["ID"] for finding in findings}
+        previous_ids = st.session_state.get("github_security_alert_ids")
+        if previous_ids is not None and not errors:
+            new_ids = current_ids - previous_ids
+            if new_ids:
+                st.toast(f"{len(new_ids)} new open security finding(s) detected.")
+        if not errors:
+            st.session_state["github_security_alert_ids"] = current_ids
+
+        frame = pd.DataFrame(findings).drop(columns=["ID"])
+        st.dataframe(
+            frame,
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Alert URL": st.column_config.LinkColumn("Alert URL"),
+            },
+        )
+    elif not errors:
+        st.success("No open GitHub Advanced Security findings were returned.")
+
+
+github_security_panel()
